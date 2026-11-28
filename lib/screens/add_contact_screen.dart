@@ -166,6 +166,14 @@ class _AddContactSheetState extends State<AddContactSheet> {
                 ? Lottie.asset(
                     'assets/animations/image_picker.json',
                     fit: BoxFit.contain,
+                    errorBuilder:
+                        (BuildContext context, Object error, StackTrace? stack) {
+                      return const Icon(
+                        Icons.add_a_photo_outlined,
+                        size: 40,
+                        color: AppColors.gold,
+                      );
+                    },
                   )
                 : Image.file(File(_imagePath!), fit: BoxFit.cover),
           ),

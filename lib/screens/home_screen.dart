@@ -54,6 +54,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _contacts.add(contact);
     });
     _saveContacts();
+    _showMessage('Contact added');
   }
 
   void _deleteContact(Contact contact) {
@@ -61,6 +62,24 @@ class _HomeScreenState extends State<HomeScreen> {
       _contacts.removeWhere((Contact item) => item.id == contact.id);
     });
     _saveContacts();
+    _showMessage('Contact deleted');
+  }
+
+  /// Small gold message at the bottom of the screen.
+  void _showMessage(String text) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            text,
+            style: const TextStyle(color: AppColors.darkBlue),
+          ),
+          backgroundColor: AppColors.gold,
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 2),
+        ),
+      );
   }
 
   void _openAddSheet() {
@@ -87,7 +106,14 @@ class _HomeScreenState extends State<HomeScreen> {
                 height: 36,
               ),
             ),
-            Expanded(child: _buildBody()),
+            Expanded(
+              // Fades between the empty state and the grid when a contact is
+              // added or deleted.
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 250),
+                child: _buildBody(),
+              ),
+            ),
           ],
         ),
       ),
@@ -125,6 +151,13 @@ class _HomeScreenState extends State<HomeScreen> {
             'assets/animations/empty_list.json',
             width: 240,
             height: 240,
+            // If the animation cannot be loaded, show the static illustration.
+            errorBuilder: (BuildContext context, Object error, StackTrace? stack) {
+              return Image.asset(
+                'assets/images/empty_state.png',
+                width: 240,
+              );
+            },
           ),
           const SizedBox(height: 24),
           const Text(

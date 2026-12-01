@@ -47,7 +47,7 @@ Optional polish ideas remain in §12. Nothing is broken or half-finished.
   - `063b6b7 "First Stage DONE"` (2026-11-26) — scaffold, assets, first UI build.
   - `5297401 "Second Stage DONE"` (2026-11-28) — snackbars, transitions,
     widget tests, docs + first 10 screenshots.
-  - `342db16 "Third Stage DONE"` (2026-12-01) — splash/card animations, camera
+  - `5a617c5 "Third Stage DONE"` (2026-12-01) — splash/card animations, camera
     chooser, `useSafeArea`, edit flow, Undo, red delete-all FAB, integration test,
     docs, screenshots 11–22.
 - The working tree was **clean** after that commit. Check `git status` before

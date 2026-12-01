@@ -26,6 +26,12 @@ class _HomeScreenState extends State<HomeScreen> {
   /// True while we are reading the saved contacts from the phone.
   bool _isLoading = true;
 
+  /// Id of the contact that is currently fading out after a delete tap.
+  String? _removingId;
+
+  /// True when Undo was tapped before the fade-out finished.
+  bool _undoRequested = false;
+
   /// The mockup hides the "+" button when the list is full (6 contacts).
   static const int _maxContacts = 6;
 
@@ -58,15 +64,63 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _deleteContact(Contact contact) {
+    // Ignore taps while another card is still fading out.
+    if (_removingId != null) return;
+
+    // Remember where the contact was, so Undo can put it back in place.
+    final int index = _contacts.indexWhere(
+      (Contact item) => item.id == contact.id,
+    );
+    _undoRequested = false;
+
+    // 1. Fade the card out (the itemBuilder animates it).
     setState(() {
-      _contacts.removeWhere((Contact item) => item.id == contact.id);
+      _removingId = contact.id;
+    });
+    _showMessage(
+      'Contact deleted',
+      action: SnackBarAction(
+        label: 'Undo',
+        textColor: AppColors.darkBlue,
+        onPressed: () => _undoDelete(contact, index),
+      ),
+    );
+
+    // 2. After the animation, really remove it from the list and save.
+    Future<void>.delayed(const Duration(milliseconds: 220), () {
+      if (!mounted) return;
+      // The user pressed Undo while the card was still fading.
+      if (_undoRequested) return;
+      setState(() {
+        _contacts.removeWhere((Contact item) => item.id == contact.id);
+        _removingId = null;
+      });
+      _saveContacts();
+    });
+  }
+
+  /// Puts a deleted contact back, at the position it had before.
+  void _undoDelete(Contact contact, int index) {
+    _undoRequested = true;
+    setState(() {
+      _removingId = null;
+      // If the fade already finished the contact is gone, so add it back.
+      final bool stillThere = _contacts.any(
+        (Contact item) => item.id == contact.id,
+      );
+      if (!stillThere) {
+        final int safeIndex = index < 0 || index > _contacts.length
+            ? _contacts.length
+            : index;
+        _contacts.insert(safeIndex, contact);
+      }
     });
     _saveContacts();
-    _showMessage('Contact deleted');
+    _showMessage('Contact restored');
   }
 
   /// Small gold message at the bottom of the screen.
-  void _showMessage(String text) {
+  void _showMessage(String text, {SnackBarAction? action}) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -77,18 +131,44 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           backgroundColor: AppColors.gold,
           behavior: SnackBarBehavior.floating,
-          duration: const Duration(seconds: 2),
+          // Keep it on screen a little longer when there is an Undo button.
+          duration: Duration(seconds: action == null ? 2 : 4),
+          action: action,
         ),
       );
   }
 
-  void _openAddSheet() {
+  void _openContactSheet({Contact? contact}) {
+    // Ignore taps while a card is still fading out after a delete.
+    if (_removingId != null) return;
+
     showModalBottomSheet<void>(
       context: context,
-      isScrollControlled: true, // Needed so the sheet can grow with the keyboard.
+      isScrollControlled:
+          true, // Needed so the sheet can grow with the keyboard.
+      // Keeps the top of a tall (keyboard open) sheet below the status bar.
+      useSafeArea: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => AddContactSheet(onSave: _addContact),
+      builder: (_) => AddContactSheet(
+        // null = add a new contact, a contact = edit that one.
+        contact: contact,
+        onSave: contact == null ? _addContact : _updateContact,
+      ),
     );
+  }
+
+  /// Called by the sheet when an existing contact is saved.
+  void _updateContact(Contact contact) {
+    setState(() {
+      final int index = _contacts.indexWhere(
+        (Contact item) => item.id == contact.id,
+      );
+      if (index != -1) {
+        _contacts[index] = contact;
+      }
+    });
+    _saveContacts();
+    _showMessage('Contact updated');
   }
 
   @override
@@ -101,10 +181,7 @@ class _HomeScreenState extends State<HomeScreen> {
             // Logo in the top-left corner.
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-              child: Image.asset(
-                'assets/logo/route_logo.png',
-                height: 36,
-              ),
+              child: Image.asset('assets/logo/route_logo.png', height: 36),
             ),
             Expanded(
               // Fades between the empty state and the grid when a contact is
@@ -117,14 +194,69 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
       ),
-      // The "+" button disappears once the list is full.
-      floatingActionButton: _contacts.length >= _maxContacts
-          ? null
-          : FloatingActionButton(
-              onPressed: _openAddSheet,
-              child: const Icon(Icons.add, size: 28),
-            ),
+      floatingActionButton: _buildFab(),
     );
+  }
+
+  /// Gold "+" while there is room, red trash when the list is full
+  /// (the mockup shows a red delete button in the full-list state).
+  Widget _buildFab() {
+    if (_contacts.length >= _maxContacts) {
+      return FloatingActionButton(
+        onPressed: _confirmDeleteAll,
+        backgroundColor: AppColors.red,
+        foregroundColor: AppColors.white,
+        child: const Icon(Icons.delete_outline, size: 28),
+      );
+    }
+
+    return FloatingActionButton(
+      onPressed: _openContactSheet,
+      child: const Icon(Icons.add, size: 28),
+    );
+  }
+
+  /// Asks before wiping the whole list (the red trash button).
+  Future<void> _confirmDeleteAll() async {
+    final bool? answer = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          backgroundColor: AppColors.darkBlue,
+          title: const Text(
+            'Delete all contacts?',
+            style: TextStyle(color: AppColors.gold),
+          ),
+          content: const Text(
+            'This removes every contact from the list.',
+            style: TextStyle(color: AppColors.lightBlue),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text(
+                'Delete all',
+                style: TextStyle(color: AppColors.red),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (answer != true) return;
+    if (!mounted) return;
+
+    setState(() {
+      _contacts = <Contact>[];
+      _removingId = null;
+    });
+    _saveContacts();
+    _showMessage('All contacts deleted');
   }
 
   Widget _buildBody() {
@@ -152,21 +284,19 @@ class _HomeScreenState extends State<HomeScreen> {
             width: 240,
             height: 240,
             // If the animation cannot be loaded, show the static illustration.
-            errorBuilder: (BuildContext context, Object error, StackTrace? stack) {
-              return Image.asset(
-                'assets/images/empty_state.png',
-                width: 240,
-              );
-            },
+            errorBuilder:
+                (BuildContext context, Object error, StackTrace? stack) {
+                  return Image.asset(
+                    'assets/images/empty_state.png',
+                    width: 240,
+                  );
+                },
           ),
           const SizedBox(height: 24),
           const Text(
             'There is No Contacts Added Here',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 16,
-              color: AppColors.lightBlue,
-            ),
+            style: TextStyle(fontSize: 16, color: AppColors.lightBlue),
           ),
         ],
       ),
@@ -186,9 +316,36 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       itemBuilder: (BuildContext context, int index) {
         final Contact contact = _contacts[index];
-        return ContactCard(
-          contact: contact,
-          onDelete: () => _deleteContact(contact),
+        final bool isRemoving = _removingId == contact.id;
+
+        // Each card fades and grows in a little when it is first added.
+        // The key keeps the animation from restarting on every rebuild.
+        return TweenAnimationBuilder<double>(
+          key: ValueKey<String>(contact.id),
+          tween: Tween<double>(begin: 0.0, end: 1.0),
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOut,
+          builder: (BuildContext context, double value, Widget? child) {
+            return Opacity(
+              opacity: value,
+              child: Transform.scale(scale: 0.94 + 0.06 * value, child: child),
+            );
+          },
+          // When Delete is tapped the card fades and shrinks before it is
+          // actually removed from the list (see _deleteContact).
+          child: AnimatedOpacity(
+            opacity: isRemoving ? 0.0 : 1.0,
+            duration: const Duration(milliseconds: 200),
+            child: AnimatedScale(
+              scale: isRemoving ? 0.9 : 1.0,
+              duration: const Duration(milliseconds: 200),
+              child: ContactCard(
+                contact: contact,
+                onTap: () => _openContactSheet(contact: contact),
+                onDelete: () => _deleteContact(contact),
+              ),
+            ),
+          ),
         );
       },
     );

@@ -15,16 +15,17 @@ class AppTheme {
       useMaterial3: true,
       brightness: Brightness.dark,
       scaffoldBackgroundColor: AppColors.darkBlue,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: AppColors.gold,
-        brightness: Brightness.dark,
-      ).copyWith(
-        primary: AppColors.gold,
-        onPrimary: AppColors.darkBlue,
-        surface: AppColors.darkBlue,
-        onSurface: AppColors.lightBlue,
-        error: AppColors.red,
-      ),
+      colorScheme:
+          ColorScheme.fromSeed(
+            seedColor: AppColors.gold,
+            brightness: Brightness.dark,
+          ).copyWith(
+            primary: AppColors.gold,
+            onPrimary: AppColors.darkBlue,
+            surface: AppColors.darkBlue,
+            onSurface: AppColors.lightBlue,
+            error: AppColors.red,
+          ),
     );
 
     return base.copyWith(
@@ -42,14 +43,8 @@ class AppTheme {
           fontWeight: FontWeight.bold,
           color: AppColors.gold,
         ),
-        bodyMedium: const TextStyle(
-          fontSize: 14,
-          color: AppColors.lightBlue,
-        ),
-        bodySmall: const TextStyle(
-          fontSize: 12,
-          color: AppColors.lightBlue,
-        ),
+        bodyMedium: const TextStyle(fontSize: 14, color: AppColors.lightBlue),
+        bodySmall: const TextStyle(fontSize: 12, color: AppColors.lightBlue),
       ),
 
       // -----------------------------------------------------------------
@@ -58,10 +53,7 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.darkBlue,
-        hintStyle: const TextStyle(
-          fontSize: 16,
-          color: AppColors.lightBlue,
-        ),
+        hintStyle: const TextStyle(fontSize: 16, color: AppColors.lightBlue),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 18,
@@ -71,10 +63,7 @@ class AppTheme {
         focusedBorder: _border(AppColors.gold),
         errorBorder: _border(AppColors.red),
         focusedErrorBorder: _border(AppColors.red),
-        errorStyle: const TextStyle(
-          fontSize: 12,
-          color: AppColors.red,
-        ),
+        errorStyle: const TextStyle(fontSize: 12, color: AppColors.red),
       ),
 
       // -----------------------------------------------------------------
@@ -87,10 +76,7 @@ class AppTheme {
           elevation: 0,
           minimumSize: const Size.fromHeight(56),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-          textStyle: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w400,
-          ),
+          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w400),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
@@ -102,9 +88,7 @@ class AppTheme {
         backgroundColor: AppColors.gold,
         foregroundColor: AppColors.darkBlue,
         elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
 
       // Gold cursor inside text fields.

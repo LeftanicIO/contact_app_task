@@ -30,10 +30,7 @@ class AppTextField extends StatelessWidget {
       validator: validator,
       onChanged: onChanged,
       textCapitalization: textCapitalization,
-      style: const TextStyle(
-        fontSize: 16,
-        color: AppColors.lightBlue,
-      ),
+      style: const TextStyle(fontSize: 16, color: AppColors.lightBlue),
       cursorColor: AppColors.gold,
       decoration: InputDecoration(hintText: hint),
     );

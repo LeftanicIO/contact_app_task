@@ -32,9 +32,15 @@ class _SplashScreenState extends State<SplashScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Center(
-        child: Image.asset(
-          'assets/logo/route_logo.png',
-          width: 200,
+        // The logo fades in softly instead of appearing instantly.
+        child: TweenAnimationBuilder<double>(
+          tween: Tween<double>(begin: 0.0, end: 1.0),
+          duration: const Duration(milliseconds: 600),
+          curve: Curves.easeOut,
+          builder: (BuildContext context, double value, Widget? child) {
+            return Opacity(opacity: value, child: child);
+          },
+          child: Image.asset('assets/logo/route_logo.png', width: 200),
         ),
       ),
     );

@@ -10,14 +10,21 @@ import '../models/contact.dart';
 import '../utils/validators.dart';
 import '../widgets/app_text_field.dart';
 
-/// The "add contact" sheet that slides up from the bottom of the home screen.
+/// The contact sheet that slides up from the bottom of the home screen.
 ///
-/// It shows a live preview of the contact, three fields and the "Enter user"
-/// button. When the user taps save, [onSave] is called with the new contact.
+/// It is used for two jobs:
+/// - **add** (`contact == null`): empty fields, button says "Enter user";
+/// - **edit** (`contact != null`): fields pre-filled, button says "Save changes".
+///
+/// It shows a live preview of the contact, three fields and the save button.
+/// When the user taps save, [onSave] is called with the finished contact.
 class AddContactSheet extends StatefulWidget {
   final void Function(Contact contact) onSave;
 
-  const AddContactSheet({super.key, required this.onSave});
+  /// The contact being edited, or null when adding a new one.
+  final Contact? contact;
+
+  const AddContactSheet({super.key, required this.onSave, this.contact});
 
   @override
   State<AddContactSheet> createState() => _AddContactSheetState();
@@ -33,6 +40,23 @@ class _AddContactSheetState extends State<AddContactSheet> {
   /// Local path of the picture the user picked (null = no picture yet).
   String? _imagePath;
 
+  /// True when the sheet was opened from a card instead of the "+" button.
+  bool get _isEditing => widget.contact != null;
+
+  @override
+  void initState() {
+    super.initState();
+
+    // In edit mode start with the contact's current data.
+    final Contact? contact = widget.contact;
+    if (contact != null) {
+      _nameController.text = contact.name;
+      _emailController.text = contact.email;
+      _phoneController.text = contact.phone;
+      _imagePath = contact.imagePath;
+    }
+  }
+
   @override
   void dispose() {
     _nameController.dispose();
@@ -41,17 +65,69 @@ class _AddContactSheetState extends State<AddContactSheet> {
     super.dispose();
   }
 
-  /// Opens the gallery and copies the chosen picture into the app folder.
-  Future<void> _pickImage() async {
+  /// Asks the user whether to take a new photo or pick one from the gallery.
+  Future<void> _chooseImageSource() async {
+    final ImageSource? source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      backgroundColor: AppColors.darkBlue,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (BuildContext sheetContext) {
+        return SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(
+                  Icons.photo_camera_outlined,
+                  color: AppColors.gold,
+                ),
+                title: const Text(
+                  'Take a photo',
+                  style: TextStyle(color: AppColors.lightBlue),
+                ),
+                onTap: () => Navigator.of(sheetContext).pop(ImageSource.camera),
+              ),
+              ListTile(
+                leading: const Icon(
+                  Icons.photo_library_outlined,
+                  color: AppColors.gold,
+                ),
+                title: const Text(
+                  'Choose from gallery',
+                  style: TextStyle(color: AppColors.lightBlue),
+                ),
+                onTap: () =>
+                    Navigator.of(sheetContext).pop(ImageSource.gallery),
+              ),
+              const SizedBox(height: 8),
+            ],
+          ),
+        );
+      },
+    );
+
+    if (source == null) {
+      return; // The user closed the chooser without picking anything.
+    }
+
+    await _pickImage(source);
+  }
+
+  /// Opens the camera or the gallery and copies the chosen picture into the
+  /// app folder so it is still there after a restart.
+  Future<void> _pickImage(ImageSource source) async {
     final ImagePicker picker = ImagePicker();
     final XFile? picked = await picker.pickImage(
-      source: ImageSource.gallery,
+      source: source,
       maxWidth: 1000,
       imageQuality: 85,
     );
 
     if (picked == null) {
-      return; // The user closed the gallery without choosing anything.
+      return; // The user closed the camera/gallery without choosing anything.
     }
 
     // Copy the file so it is still available after the app restarts.
@@ -73,7 +149,10 @@ class _AddContactSheetState extends State<AddContactSheet> {
     }
 
     final Contact contact = Contact(
-      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      // Keep the same id when editing, so the card is replaced, not duplicated.
+      id:
+          widget.contact?.id ??
+          DateTime.now().microsecondsSinceEpoch.toString(),
       name: _nameController.text.trim(),
       email: _emailController.text.trim(),
       phone: _phoneController.text.trim(),
@@ -134,7 +213,7 @@ class _AddContactSheetState extends State<AddContactSheet> {
                   height: 56,
                   child: ElevatedButton(
                     onPressed: _saveContact,
-                    child: const Text('Enter user'),
+                    child: Text(_isEditing ? 'Save changes' : 'Enter user'),
                   ),
                 ),
               ],
@@ -151,7 +230,7 @@ class _AddContactSheetState extends State<AddContactSheet> {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         GestureDetector(
-          onTap: _pickImage,
+          onTap: _chooseImageSource,
           child: Container(
             width: 120,
             height: 120,
@@ -167,13 +246,17 @@ class _AddContactSheetState extends State<AddContactSheet> {
                     'assets/animations/image_picker.json',
                     fit: BoxFit.contain,
                     errorBuilder:
-                        (BuildContext context, Object error, StackTrace? stack) {
-                      return const Icon(
-                        Icons.add_a_photo_outlined,
-                        size: 40,
-                        color: AppColors.gold,
-                      );
-                    },
+                        (
+                          BuildContext context,
+                          Object error,
+                          StackTrace? stack,
+                        ) {
+                          return const Icon(
+                            Icons.add_a_photo_outlined,
+                            size: 40,
+                            color: AppColors.gold,
+                          );
+                        },
                   )
                 : Image.file(File(_imagePath!), fit: BoxFit.cover),
           ),

@@ -5,12 +5,9 @@ import 'package:flutter/material.dart';
 import '../core/theme/app_colors.dart';
 import '../models/contact.dart';
 
-/// One contact card in the home grid:
-/// picture + name pill on top, email/phone below, red delete button.
 class ContactCard extends StatelessWidget {
   final Contact contact;
 
-  /// Tapping the card opens the sheet in edit mode.
   final VoidCallback onTap;
   final VoidCallback onDelete;
 
@@ -32,9 +29,6 @@ class ContactCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // ---------------------------------------------------------
-              // Picture with the name pill on top of it.
-              // ---------------------------------------------------------
               Expanded(
                 child: Stack(
                   fit: StackFit.expand,
@@ -70,10 +64,6 @@ class ContactCard extends StatelessWidget {
                   ],
                 ),
               ),
-
-              // ---------------------------------------------------------
-              // Email, phone and the delete button.
-              // ---------------------------------------------------------
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
                 child: Column(
@@ -127,11 +117,6 @@ class ContactCard extends StatelessWidget {
     );
   }
 
-  /// Shows the picked picture, or a simple placeholder if there is none.
-  ///
-  /// (`assets/images/image_placeholder.png` was tried here, but its baked-in
-  /// `#29384D` background + thin gold border clash with the darker card photo
-  /// area, so the crisp person icon is used instead.)
   Widget _buildPhoto() {
     final String? path = contact.imagePath;
     if (path != null && path.isNotEmpty && File(path).existsSync()) {
@@ -145,7 +130,6 @@ class ContactCard extends StatelessWidget {
   }
 }
 
-/// A small "icon + text" line used for email and phone.
 class _InfoRow extends StatelessWidget {
   final IconData icon;
   final String text;

@@ -1,8 +1,8 @@
-# Contact App — Progress & Handoff Document
+# Contact App — Progress Notes
 
-> This file is the **single source of truth** for continuing this project in a new chat.
-> Update it after every meaningful change (append to the Change Log, keep the
-> "Current state" section accurate). It is intentionally separate from `README.md`.
+> This file tracks the project's current state, design references, decisions and
+> change log. Update it after every meaningful change (append to the Change Log,
+> keep the "Current state" section accurate). It is separate from `README.md`.
 
 Last updated: 2026-12-01
 
@@ -47,9 +47,10 @@ Optional polish ideas remain in §12. Nothing is broken or half-finished.
   - `063b6b7 "First Stage DONE"` (2026-11-26) — scaffold, assets, first UI build.
   - `5297401 "Second Stage DONE"` (2026-11-28) — snackbars, transitions,
     widget tests, docs + first 10 screenshots.
-  - `5a617c5 "Third Stage DONE"` (2026-12-01) — splash/card animations, camera
+  - `c3b49b7 "Third Stage DONE"` (2026-12-01) — splash/card animations, camera
     chooser, `useSafeArea`, edit flow, Undo, red delete-all FAB, integration test,
     docs, screenshots 11–22.
+  - Later commits only update this document and strip source comments.
 - The working tree was **clean** after that commit. Check `git status` before
   starting new work.
 
@@ -391,6 +392,12 @@ the saved contacts at the start so it always begins from the empty state.
 
 ## 11. Change log
 
+### 2026-12-01 — Source cleanup
+- Removed every comment from `lib/`, `test/` and `integration_test/`, plus the
+  extra note in `android/gradle.properties`. No behaviour changed:
+  `flutter analyze` is clean and all 16 tests pass.
+- Reworded the project notes so they read as plain project documentation.
+
 ### 2026-12-01 — Undo, delete-all FAB, on-device test
 - `lib/screens/home_screen.dart`
   - **Undo**: `_deleteContact` remembers the contact's index and shows "Contact
@@ -562,7 +569,7 @@ the saved contacts at the start so it always begins from the empty state.
 - Extracted and cropped: 4 contact photos, empty-state illustration, avatar
   placeholder, logo PNG; exported the logo as SVG.
 - Created `assets/images/`, `assets/images/contacts/`, `assets/logo/`; registered them.
-- Added `lib/core/theme/app_colors.dart` and this handoff document.
+- Added `lib/core/theme/app_colors.dart` and this document.
 
 ### 2026-11-26 — (earlier) Discovery
 - Confirmed project scaffold (`pubspec.yaml`, `lib/main.dart`, android/ios folders).
@@ -610,11 +617,10 @@ riverpod / bloc / code generation.
 
 ---
 
-## 13. How to resume in a new chat
+## 13. Continuing the project
 
-Paste this to the next assistant:
+Quick summary of where things stand:
 
-> Read `docs/PROGRESS.md` in `D:\flutter_code\flutter_tasks\contact_app\contact_app_task`.
 > The app is complete: UI + CRUD + edit + Undo + delete-all + shared_preferences +
 > image picking + 16 widget tests + an on-device integration test. §12 lists the
 > optional polish items. Keep the Change Log updated and run `flutter analyze` /

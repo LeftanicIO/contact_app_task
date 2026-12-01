@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../core/theme/app_colors.dart';
 
-/// A simple wrapper around [TextFormField] so the three form fields in the
-/// "add contact" sheet look exactly the same.
 class AppTextField extends StatelessWidget {
   final TextEditingController controller;
   final String hint;

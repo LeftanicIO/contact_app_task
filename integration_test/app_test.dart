@@ -4,20 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Runs the real app on a phone/emulator and drives the whole flow:
-/// add a contact → edit it → delete it → undo.
-///
-/// Run it with a device connected:
-///
-///   flutter test integration_test/app_test.dart -d emulator-5554
-///
-/// The Lottie animations repeat forever, so this file never uses
-/// `pumpAndSettle` (it would wait forever). Instead it pumps in small steps and
-/// stops as soon as the widget it needs is on screen.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  /// Pumps small frames until [finder] finds something (or 15 s pass).
   Future<void> pumpUntil(
     WidgetTester tester,
     Finder finder, {
@@ -35,21 +24,18 @@ void main() {
   testWidgets('add, edit, delete and undo a contact', (
     WidgetTester tester,
   ) async {
-    // Start from an empty list, whatever was saved on the device before.
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.clear();
 
     app.main();
     await tester.pump();
 
-    // 1. Splash (2 s) → home screen with the empty state.
     await pumpUntil(
       tester,
       find.text('There is No Contacts Added Here'),
       what: 'the empty state',
     );
 
-    // 2. Add a contact through the "+" sheet.
     await tester.tap(find.byType(FloatingActionButton));
     await pumpUntil(tester, find.text('Enter user'), what: 'the add sheet');
 
@@ -67,10 +53,8 @@ void main() {
     expect(find.text('device@route.com'), findsOneWidget);
     expect(find.text('Contact added'), findsOneWidget);
 
-    // Let the snackbar disappear so it cannot cover anything we tap next.
     await tester.pump(const Duration(seconds: 3));
 
-    // 3. Tap the card → the sheet opens pre-filled for editing.
     await tester.tap(find.text('Device Test'));
     await pumpUntil(tester, find.text('Save changes'), what: 'the edit sheet');
 
@@ -88,7 +72,6 @@ void main() {
 
     await tester.pump(const Duration(seconds: 3));
 
-    // 4. Delete the card, then press Undo on the snackbar.
     await tester.tap(find.text('Delete'));
     await pumpUntil(
       tester,
@@ -97,7 +80,6 @@ void main() {
     );
     expect(find.text('Undo'), findsOneWidget);
 
-    // Let the snackbar finish sliding in before tapping its button.
     await tester.pump(const Duration(milliseconds: 700));
 
     await tester.tap(find.text('Undo'));
@@ -110,7 +92,6 @@ void main() {
 
     await tester.pump(const Duration(seconds: 3));
 
-    // 5. Delete it for real, so the device is left empty.
     await tester.tap(find.text('Delete'));
     await pumpUntil(
       tester,
@@ -118,10 +99,8 @@ void main() {
       what: 'the empty state at the end',
     );
 
-    // Let the last snackbar timer finish before the test ends.
     await tester.pump(const Duration(seconds: 3));
 
-    // The list saved on the phone is empty too.
     expect(prefs.getString('contacts'), '[]');
   });
 }

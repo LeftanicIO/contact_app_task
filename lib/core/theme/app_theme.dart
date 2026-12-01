@@ -2,14 +2,9 @@ import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
 
-/// Central place for all the design decisions from the Figma file.
-///
-/// Keeping the theme in one file means the screens only use simple widgets
-/// and never hardcode colors or border radii.
 class AppTheme {
   AppTheme._();
 
-  /// The app is dark-blue with gold accents.
   static ThemeData get dark {
     final ThemeData base = ThemeData(
       useMaterial3: true,
@@ -29,9 +24,6 @@ class AppTheme {
     );
 
     return base.copyWith(
-      // -----------------------------------------------------------------
-      // Text styles: Title Large 20 bold, Title Medium 16 bold, body small.
-      // -----------------------------------------------------------------
       textTheme: base.textTheme.copyWith(
         titleLarge: const TextStyle(
           fontSize: 20,
@@ -46,10 +38,6 @@ class AppTheme {
         bodyMedium: const TextStyle(fontSize: 14, color: AppColors.lightBlue),
         bodySmall: const TextStyle(fontSize: 12, color: AppColors.lightBlue),
       ),
-
-      // -----------------------------------------------------------------
-      // Text fields: dark blue fill, light blue hint, 2px gold border.
-      // -----------------------------------------------------------------
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.darkBlue,
@@ -65,10 +53,6 @@ class AppTheme {
         focusedErrorBorder: _border(AppColors.red),
         errorStyle: const TextStyle(fontSize: 12, color: AppColors.red),
       ),
-
-      // -----------------------------------------------------------------
-      // Buttons: gold background, dark blue text, rounded corners.
-      // -----------------------------------------------------------------
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.gold,
@@ -82,16 +66,12 @@ class AppTheme {
           ),
         ),
       ),
-
-      // The round "+" button on the home screen.
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: AppColors.gold,
         foregroundColor: AppColors.darkBlue,
         elevation: 0,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
-
-      // Gold cursor inside text fields.
       textSelectionTheme: const TextSelectionThemeData(
         cursorColor: AppColors.gold,
         selectionColor: Color(0x55FFF1D4),
@@ -100,7 +80,6 @@ class AppTheme {
     );
   }
 
-  /// Small helper so every field has the same shape.
   static OutlineInputBorder _border(Color color) {
     return OutlineInputBorder(
       borderRadius: BorderRadius.circular(16),

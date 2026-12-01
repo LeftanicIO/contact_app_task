@@ -10,18 +10,9 @@ import '../models/contact.dart';
 import '../utils/validators.dart';
 import '../widgets/app_text_field.dart';
 
-/// The contact sheet that slides up from the bottom of the home screen.
-///
-/// It is used for two jobs:
-/// - **add** (`contact == null`): empty fields, button says "Enter user";
-/// - **edit** (`contact != null`): fields pre-filled, button says "Save changes".
-///
-/// It shows a live preview of the contact, three fields and the save button.
-/// When the user taps save, [onSave] is called with the finished contact.
 class AddContactSheet extends StatefulWidget {
   final void Function(Contact contact) onSave;
 
-  /// The contact being edited, or null when adding a new one.
   final Contact? contact;
 
   const AddContactSheet({super.key, required this.onSave, this.contact});
@@ -37,17 +28,14 @@ class _AddContactSheetState extends State<AddContactSheet> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
 
-  /// Local path of the picture the user picked (null = no picture yet).
   String? _imagePath;
 
-  /// True when the sheet was opened from a card instead of the "+" button.
   bool get _isEditing => widget.contact != null;
 
   @override
   void initState() {
     super.initState();
 
-    // In edit mode start with the contact's current data.
     final Contact? contact = widget.contact;
     if (contact != null) {
       _nameController.text = contact.name;
@@ -65,7 +53,6 @@ class _AddContactSheetState extends State<AddContactSheet> {
     super.dispose();
   }
 
-  /// Asks the user whether to take a new photo or pick one from the gallery.
   Future<void> _chooseImageSource() async {
     final ImageSource? source = await showModalBottomSheet<ImageSource>(
       context: context,
@@ -110,14 +97,12 @@ class _AddContactSheetState extends State<AddContactSheet> {
     );
 
     if (source == null) {
-      return; // The user closed the chooser without picking anything.
+      return;
     }
 
     await _pickImage(source);
   }
 
-  /// Opens the camera or the gallery and copies the chosen picture into the
-  /// app folder so it is still there after a restart.
   Future<void> _pickImage(ImageSource source) async {
     final ImagePicker picker = ImagePicker();
     final XFile? picked = await picker.pickImage(
@@ -127,10 +112,9 @@ class _AddContactSheetState extends State<AddContactSheet> {
     );
 
     if (picked == null) {
-      return; // The user closed the camera/gallery without choosing anything.
+      return;
     }
 
-    // Copy the file so it is still available after the app restarts.
     final Directory appFolder = await getApplicationDocumentsDirectory();
     final String newPath =
         '${appFolder.path}/contact_${DateTime.now().millisecondsSinceEpoch}.jpg';
@@ -142,14 +126,12 @@ class _AddContactSheetState extends State<AddContactSheet> {
     });
   }
 
-  /// Checks the form, builds the contact and closes the sheet.
   void _saveContact() {
     if (!_formKey.currentState!.validate()) {
-      return; // Show the red error messages and stop.
+      return;
     }
 
     final Contact contact = Contact(
-      // Keep the same id when editing, so the card is replaced, not duplicated.
       id:
           widget.contact?.id ??
           DateTime.now().microsecondsSinceEpoch.toString(),
@@ -170,7 +152,6 @@ class _AddContactSheetState extends State<AddContactSheet> {
         color: AppColors.darkBlue,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      // "viewInsets.bottom" moves the content up when the keyboard opens.
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
       ),
@@ -224,7 +205,6 @@ class _AddContactSheetState extends State<AddContactSheet> {
     );
   }
 
-  /// The card at the top: picture on the left, entered data on the right.
   Widget _buildPreview() {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -241,7 +221,6 @@ class _AddContactSheetState extends State<AddContactSheet> {
             ),
             clipBehavior: Clip.antiAlias,
             child: _imagePath == null
-                // Animation shown while there is no picture.
                 ? Lottie.asset(
                     'assets/animations/image_picker.json',
                     fit: BoxFit.contain,

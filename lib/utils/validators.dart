@@ -1,10 +1,6 @@
-/// Small validation functions used by the "add contact" form.
-///
-/// They live in their own file so they are easy to read and easy to test.
 class Validators {
   Validators._();
 
-  /// The name cannot be empty.
   static String? name(String? value) {
     if (value == null || value.trim().isEmpty) {
       return 'Please enter a name';
@@ -12,7 +8,6 @@ class Validators {
     return null;
   }
 
-  /// The email must look like "something@something.something".
   static String? email(String? value) {
     final String text = (value ?? '').trim();
     if (text.isEmpty) {
@@ -26,7 +21,6 @@ class Validators {
     return null;
   }
 
-  /// The phone cannot be empty and must have at least 6 characters.
   static String? phone(String? value) {
     final String text = (value ?? '').trim();
     if (text.isEmpty) {

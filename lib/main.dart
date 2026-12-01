@@ -7,7 +7,6 @@ void main() {
   runApp(const RouteApp());
 }
 
-/// Root widget of the app: sets the theme and the first screen.
 class RouteApp extends StatelessWidget {
   const RouteApp({super.key});
 
